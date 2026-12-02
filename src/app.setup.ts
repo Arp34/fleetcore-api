@@ -10,7 +10,11 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 export function configureApp(app: INestApplication) {
   app.setGlobalPrefix('api');
   app.enableCors();
-  app.use(helmet()); 
+  // Keep helmet's defaults but drop "upgrade-insecure-requests": over plain http (e.g. EC2 by IP)
+  // it makes the browser fetch Swagger's CSS/JS via https, which fails and leaves /docs blank
+  // Se mantienen los valores de helmet salvo "upgrade-insecure-requests": con http sin TLS (p. ej. EC2 por IP)
+  // obliga al navegador a pedir el CSS/JS de Swagger por https, que falla y deja /docs en blanco
+  app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }));
 
   app.useGlobalPipes(
     new ValidationPipe({
